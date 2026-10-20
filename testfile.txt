@@ -1,3 +1,13 @@
-let x = 5;
+let x = -5;
 let y = x + 3;
+let w = y - 4 * x + 5;
+let z = x - 3;
+
+display (w);
+display (x);
 display (y);
+display (z);
+display (z);
+display (y);
+display (x);
+display (w);
