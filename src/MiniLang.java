@@ -17,7 +17,7 @@ public class MiniLang {
         try {
             // Turn file into list of tokens
             List<Token> tokens = new Lexer(source).tokenize();
-            // Uncomment to debug the lexer:
+            // Comment / Uncomment enable or diable debugging the lexer:
             // tokens.forEach(System.out::println);
 
             List<Stmt> program = new Parser(tokens).parse();
@@ -25,6 +25,7 @@ public class MiniLang {
             // program.forEach(System.out::println);
 
             new Interpreter().run(program);
+
         } catch (LangError err) {
             System.err.println(err.getMessage());
             System.exit(1);

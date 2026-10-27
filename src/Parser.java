@@ -56,6 +56,9 @@ class Parser {
             // Return new statement with value
             return new Stmt.Display(value);
         }
+        if (match(TokenType.COMMENT)) {
+            return null;
+        }
         // If token does not match known token types, throw error
         throw new LangError(peek().line(), "Expected a statement but found '" + peek().text() + "'.");
     }

@@ -60,6 +60,21 @@ class Lexer {
                 // Create new token, type = KEYWORD/IDENTIFIER, string = the found word, line = current line number
                 tokens.add(new Token(type, word, line));
             }
+            // If there is a comment in the code
+            else if (c == '/' && src.charAt(pos + 1) == '/') {
+                // Move to start of the comment
+                pos = pos + 2;
+                // Take starting position of comment
+                int start = pos;
+                // Advance position till we find the next line return, or we reach the end of the file. You can't have any code after a comment, so we just look for the line return
+                while (pos < src.length() && (src.charAt(pos) != '\n')) {
+                    pos++;
+                }
+                // Extract found comment into substring
+                String comment = src.substring(start, pos - 1);
+                // Create new token, type = COMMENT, string = the found comment, line = current line number
+                tokens.add(new Token(TokenType.COMMENT, comment, line));
+            }
             // If character is a special character
             else {
                 // Match character to known token types

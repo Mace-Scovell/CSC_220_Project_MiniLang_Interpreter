@@ -44,3 +44,11 @@ FUNCTION  VARIABLE  DECLARE  VALUE
 
     if            x          !=          0           then       display (x = 100 / x) else display (25);
 CONDITIONAL   IDENTIFIER   COMPARE  COMPAREABLE  CONDITIONAL
+
+String path = "C:\\Users\\DSJM\\IdeaProjects\\CSC 220 Project - MiniLang Interpreter\\testfile.txt";
+
+List<Stmt> program = new Parser(tokens).parse();
+            // Uncomment to debug the parser:
+            // program.forEach(System.out::println);
+
+            new Interpreter().run(program);
