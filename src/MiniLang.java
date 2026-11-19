@@ -10,7 +10,7 @@ public class MiniLang {
     static void main(String[] args) throws Exception {
 //        Scanner kb = new Scanner(System.in);
 //        System.out.printf("Path to MiniLang compatible file: ");
-//        String path = kb.nextLine();
+//        Str path = kb.nextLine();
         String path = "C:\\Users\\DSJM\\IdeaProjects\\CSC 220 Project - MiniLang Interpreter\\testfile.txt";
         String source = Files.readString(Path.of(path));
 
@@ -18,11 +18,11 @@ public class MiniLang {
             // Turn file into list of tokens
             List<Token> tokens = new Lexer(source).tokenize();
             // Comment / Uncomment enable or diable debugging the lexer:
-            // tokens.forEach(System.out::println);
+//             tokens.forEach(System.out::println);
 
             List<Stmt> program = new Parser(tokens).parse();
             // Uncomment to debug the parser:
-            // program.forEach(System.out::println);
+//             program.forEach(System.out::println);
 
             new Interpreter().run(program);
 

@@ -56,7 +56,7 @@ class Lexer {
                 // Extract found word into substring
                 String word = src.substring(start, pos);
                 // Check if found word is a known KEYWORD (LET, DISPLAY, etc.) Return IDENTIFIER if not a known KEYWORD
-                TokenType type = KEYWORDS.getOrDefault(word, TokenType.IDENTIFIER);
+                TokenType type = KEYWORDS.getOrDefault(word.toLowerCase(), TokenType.IDENTIFIER);
                 // Create new token, type = KEYWORD/IDENTIFIER, string = the found word, line = current line number
                 tokens.add(new Token(type, word, line));
             }
@@ -75,6 +75,23 @@ class Lexer {
                 // Create new token, type = COMMENT, string = the found comment, line = current line number
                 tokens.add(new Token(TokenType.COMMENT, comment, line));
             }
+            // If character is a Str
+            else if (c == '"') {
+                // Move to start of the Str
+                pos++;
+                // Take starting position of Str
+                int start = pos;
+                // Advance position till we find the next quotation mark, or we reach the end of the line.
+                while (pos < src.length() && (src.charAt(pos) != '"')) {
+                    pos++;
+                }
+                if (src.charAt(pos) != '"') {
+                    throw new LangError(line, "Missing quotation mark at end of string.");
+                } else {
+                    tokens.add(new Token(TokenType.STRING, src.substring(start, pos), line));
+                    pos++;
+                }
+            }
             // If character is a special character
             else {
                 // Match character to known token types
@@ -87,6 +104,7 @@ class Lexer {
                     case '%' -> TokenType.PERCENT;
                     case '(' -> TokenType.LPAREN;
                     case ')' -> TokenType.RPAREN;
+                    case '^' -> TokenType.CARROT;
                     case ';' -> TokenType.SEMICOLON;
                     // Throw error if character is not a known token type
                     default -> throw new LangError(line, "Unexpected character '" + c + "'.");

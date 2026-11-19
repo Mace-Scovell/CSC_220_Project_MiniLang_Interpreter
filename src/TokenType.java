@@ -2,8 +2,21 @@
 // Tokens
 // ---------------------------------------------------------------
 enum TokenType {
-    LET, DISPLAY, IDENTIFIER, NUMBER,
-    EQUALS, PLUS, MINUS, STAR, SLASH,
-    PERCENT, LPAREN, RPAREN, SEMICOLON,
-    COMMENT, EOF
+    LET,
+    DISPLAY,
+    IDENTIFIER,
+    NUMBER,
+    STRING,
+    EQUALS,
+    PLUS,
+    MINUS,
+    STAR,
+    SLASH,
+    PERCENT,
+    CARROT,
+    LPAREN,
+    RPAREN,
+    SEMICOLON,
+    COMMENT,
+    EOF
 }

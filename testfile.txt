@@ -1,14 +1,28 @@
+display (-5);
+display (-(3+2));
+display (2 ^ 8);
+Let dog = "Hello";
+display (dog);
+Display ("World!");
+let q = "5 + 2";
+display (q);
+// Undeclared variable -> let p = k + 5;
+q = 10;
+// To Do: update variables -> q = q + 2;
+display (q);
+let q = 10;
+
 // This is a comment, it should not be processed
 let x = -5;
 let y = x + 3;
 let w = y - 4 * x + 5;
 // Here is a comment in the middle of the file. Do you think it will break anything?
 let z = x - 3;
-let i = 11 % 10; // Wow, look at that! A comment at the end of the line! Let's hope it doesn't break it!
+let temp = 11 % 10; // Wow, look at that! A comment at the end of the line! Let's hope it doesn't break it!
 
 display (w);
 display (x);
 display (y);
 //This comment has no space at the start, let's see how that changes things.
 display (z);
-display (i);
+display (temp);

@@ -8,4 +8,6 @@ sealed interface Expr {
     }
     record Binary(Expr left, char op, Expr right, int line) implements Expr {
     }
+    record Str(String text) implements Expr {
+    }
 }

@@ -42,7 +42,7 @@ class Parser {
             // Check if token type matches expected type. If true, move to next token. If false, throw error.
             consume(TokenType.SEMICOLON, "Expected ';' after value.");
             // Return new statement with variable name and value
-            return new Stmt.Let(name.text(), value);
+            return new Stmt.Let(name.text(), value, peek().line());
         }
         if (match(TokenType.DISPLAY)) {
             // Check if token type matches expected type. If true, move to next token. If false, throw error.
@@ -55,6 +55,13 @@ class Parser {
             consume(TokenType.SEMICOLON, "Expected ';' after display.");
             // Return new statement with value
             return new Stmt.Display(value);
+        }
+        if (match(TokenType.IDENTIFIER)) {
+            Token name = previous();
+            consume(TokenType.EQUALS, "Expected '=' after variable name.");
+            Expr value = expression();
+            consume(TokenType.SEMICOLON, "Expected ';' after value.");
+            return new Stmt.Assign(name.text(), value, name.line());
         }
         if (match(TokenType.COMMENT)) {
             return null;
@@ -83,7 +90,7 @@ class Parser {
         // Create new expression for left side unary of equation
         Expr left = unary();
         // Check if current token is STAR or SLASH, indicating multiplication or division, and move to next token
-        while (match(TokenType.STAR, TokenType.SLASH, TokenType.PERCENT)) {
+        while (match(TokenType.STAR, TokenType.SLASH, TokenType.PERCENT, TokenType.CARROT)) {
             // Get operator from previous token
             Token op = previous();
             // Create new expression for right side unary of equation
@@ -114,9 +121,13 @@ class Parser {
             return new Expr.Num(Double.parseDouble(previous().text()));
         }
         // Check if current token is of type IDENTIFIER and move to next token
-        if (match(TokenType.IDENTIFIER)) {
+        if (match(TokenType.IDENTIFIER, TokenType.STRING)) {
             // Return previous token
-            return new Expr.Var(previous().text(), previous().line());
+            if (previous().type().equals(TokenType.STRING)) {
+                return new Expr.Str(previous().text());
+            } else {
+                return new Expr.Var(previous().text(), previous().line());
+            }
         }
         // Check if current token is of type LPAREN and move to next token
         if (match(TokenType.LPAREN)) {
