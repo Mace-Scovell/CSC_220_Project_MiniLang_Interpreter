@@ -229,4 +229,29 @@ class Interpreter {
 //        }
 //        return eval(value);
 //    }
+    switch (functionName) {
+
+    case "abs":
+        return BuiltInFunctions.abs(arg1);
+
+    case "sqrt":
+        return BuiltInFunctions.sqrt(arg1);
+
+    case "min":
+        return BuiltInFunctions.min(arg1, arg2);
+
+    case "max":
+        return BuiltInFunctions.max(arg1, arg2);
+
+    case "pow":
+        return BuiltInFunctions.pow(arg1, (int)arg2);
+
+    case "factorial":
+        return BuiltInFunctions.factorial((int)arg1);
+
+    default:
+        throw new RuntimeException(
+            "Error: Unknown function '" + functionName + "'"
+        );
+}
 }
