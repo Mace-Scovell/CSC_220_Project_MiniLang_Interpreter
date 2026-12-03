@@ -2,12 +2,19 @@
 // AST nodes
 // ---------------------------------------------------------------
 sealed interface Expr {
-    record Num(double value) implements Expr {
+    int line();
+    record Num(double value, int line) implements Expr {
     }
     record Var(String name, int line) implements Expr {
     }
-    record Binary(Expr left, char op, Expr right, int line) implements Expr {
+    record Binary(Expr left, TokenType op, Expr right, int line) implements Expr {
     }
-    record Str(String text) implements Expr {
+    record Str(String str, int line) implements Expr {
+    }
+    record Logical(Expr left, TokenType op, Expr right, int line) implements Expr {
+    }
+    record Bool(boolean bool, int line) implements Expr {
+    }
+    record Un(TokenType op, Expr operand, int line) implements Expr{
     }
 }

@@ -1,16 +1,27 @@
 display (-5);
 display (-(3+2));
 display (2 ^ 8);
+// let temp = true;
 Let dog = "Hello";
 display (dog);
 Display ("World!");
 let q = "5 + 2";
 display (q);
 // Undeclared variable -> let p = k + 5;
+let one = "Hello" + "World!";
+display (one);
 q = 10;
+display (q);
+// display (!true);
+// display (!temp);
+if (q == 10 and dog == "Hello") {
+    display ("True");
+} else {
+    display ("False");
+}
 // To Do: update variables -> q = q + 2;
 display (q);
-let q = 10;
+// let q = 10;
 
 // This is a comment, it should not be processed
 let x = -5;

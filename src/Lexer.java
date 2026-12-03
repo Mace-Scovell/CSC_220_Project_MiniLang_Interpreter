@@ -8,7 +8,15 @@ import java.util.Map;
 class Lexer {
     private static final Map<String, TokenType> KEYWORDS = Map.of(
             "let", TokenType.LET,
-            "display", TokenType.DISPLAY
+            "display", TokenType.DISPLAY,
+            "if", TokenType.IF,
+            "else", TokenType.ELSE,
+            "elif", TokenType.ELIF,
+            "and", TokenType.AND,
+            "or", TokenType.OR,
+            "while", TokenType.WHILE,
+            "true", TokenType.TRUE,
+            "false", TokenType.FALSE
     );
 
     private final String src;
@@ -95,22 +103,72 @@ class Lexer {
             // If character is a special character
             else {
                 // Match character to known token types
+                String str = String.valueOf(c);
                 TokenType type = switch (c) {
-                    case '=' -> TokenType.EQUALS;
+                    case '=' -> {
+                        if (src.charAt(pos + 1) == '=') {
+                            str = src.substring(pos, pos + 1);
+                            pos++;
+                            yield TokenType.EQUALTO;
+                        }
+                        yield TokenType.EQUALS;
+                    }
+                    case '<' -> {
+                        if (src.charAt(pos + 1) ==  '=') {
+                            str = src.substring(pos, pos + 1);
+                            pos++;
+                            yield TokenType.LEQUAL;
+                        }
+                        yield TokenType.LESS;
+                    }
+                    case '>' -> {
+                        if (src.charAt(pos + 1) == '=') {
+                            str = src.substring(pos, pos + 1);
+                            pos++;
+                            yield TokenType.GEQUAL;
+                        }
+                        yield TokenType.GREATER;
+                    }
+                    case '!' -> {
+                        if (src.charAt(pos + 1) == '=') {
+                            str = src.substring(pos, pos + 1);
+                            pos++;
+                            yield TokenType.NEQUALTO;
+                        }
+                        yield TokenType.NOT;
+                    }
+                    case '&' -> {
+                        if (src.charAt(pos + 1) == '&') {
+                            str = src.substring(pos, pos + 1);
+                            pos++;
+                            yield TokenType.AND;
+                        }
+                        throw new LangError(line, "Unexpected character '" + c + "'.");
+                    }
+                    case '|' -> {
+                        if (src.charAt(pos + 1) == '|') {
+                            str = src.substring(pos, pos + 1);
+                            pos++;
+                            yield TokenType.OR;
+                        }
+                        throw new LangError(line, "Unexpected character '" + c + "'.");
+                    }
                     case '+' -> TokenType.PLUS;
                     case '-' -> TokenType.MINUS;
                     case '*' -> TokenType.STAR;
                     case '/' -> TokenType.SLASH;
                     case '%' -> TokenType.PERCENT;
                     case '(' -> TokenType.LPAREN;
+                    case '{' -> TokenType.LBRACKET;
                     case ')' -> TokenType.RPAREN;
+                    case '}' -> TokenType.RBRACKET;
                     case '^' -> TokenType.CARROT;
                     case ';' -> TokenType.SEMICOLON;
                     // Throw error if character is not a known token type
                     default -> throw new LangError(line, "Unexpected character '" + c + "'.");
                 };
                 // Create new token, type = known token type, string = the character, line = the current line
-                tokens.add(new Token(type, String.valueOf(c), line));
+                tokens.add(new Token(type, str, line));
                 // Advance to next character
                 pos++;
             }

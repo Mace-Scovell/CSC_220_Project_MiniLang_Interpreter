@@ -42,7 +42,7 @@ class Parser {
             // Check if token type matches expected type. If true, move to next token. If false, throw error.
             consume(TokenType.SEMICOLON, "Expected ';' after value.");
             // Return new statement with variable name and value
-            return new Stmt.Let(name.text(), value, peek().line());
+            return new Stmt.Let(name.text(), value, previous().line());
         }
         if (match(TokenType.DISPLAY)) {
             // Check if token type matches expected type. If true, move to next token. If false, throw error.
@@ -54,7 +54,37 @@ class Parser {
             // Check if token type matches expected type. If true, move to next token. If false, throw error.
             consume(TokenType.SEMICOLON, "Expected ';' after display.");
             // Return new statement with value
-            return new Stmt.Display(value);
+            return new Stmt.Display(value, previous().line());
+        }
+        if (match(TokenType.IF, TokenType.ELIF)) {
+            Token temp = previous();
+            consume(TokenType.LPAREN, "Expected '(' after 'if'.");
+            Expr condition = expression();
+            consume(TokenType.RPAREN, "Expected ')' after condition.");
+            Stmt thenBranch = statement();
+            Stmt elseBranch = null;
+            if (match(TokenType.ELSE, TokenType.ELIF)) {
+                elseBranch = statement();
+            }
+            return new Stmt.If(condition, thenBranch, elseBranch, temp.line());
+        }
+        if (match(TokenType.LBRACKET)) {
+            Token temp = previous();
+            List<Stmt> statements = new ArrayList<>();
+            while (!match(TokenType.RBRACKET, TokenType.EOF)) {
+                statements.add(statement());
+            }
+            current--;
+            consume(TokenType.RBRACKET, "Expected '}' to close block but found '" + peek().text() + "'.");
+            return new Stmt.Block(statements, temp.line());
+        }
+        if (match(TokenType.WHILE)) {
+            Token temp = previous();
+            consume(TokenType.LPAREN, "Expected '(' after 'if'.");
+            Expr condition = expression();
+            consume(TokenType.RPAREN, "Expected ')' after condition.");
+            Stmt thenBranch = statement();
+            return new Stmt.While(condition, thenBranch, temp.line());
         }
         if (match(TokenType.IDENTIFIER)) {
             Token name = previous();
@@ -64,13 +94,62 @@ class Parser {
             return new Stmt.Assign(name.text(), value, name.line());
         }
         if (match(TokenType.COMMENT)) {
-            return null;
+            Token comment = previous();
+            return new Stmt.Comment(comment.text(), comment.line());
         }
         // If token does not match known token types, throw error
         throw new LangError(peek().line(), "Expected a statement but found '" + peek().text() + "'.");
     }
 
     private Expr expression() {
+        return or();
+    }
+
+    private Expr or() {
+        Expr left = and();
+
+        while (match(TokenType.OR)) {
+            Token op = previous();
+            Expr right = and();
+            left = new Expr.Logical(left, op.type(), right, op.line());
+        }
+        return left;
+    }
+
+    private Expr and() {
+        Expr left = equalTo();
+
+        while (match(TokenType.AND)) {
+            Token op = previous();
+            Expr right = equalTo();
+            left = new Expr.Logical(left, op.type(), right, op.line());
+        }
+        return left;
+    }
+
+    private Expr equalTo() {
+        Expr left = compareTo();
+
+        while (match(TokenType.EQUALTO, TokenType.NEQUALTO)) {
+            Token op = previous();
+            Expr right = compareTo();
+            left = new Expr.Binary(left, op.type(), right, op.line());
+        }
+        return left;
+    }
+
+    private Expr compareTo() {
+        Expr left = addition();
+
+        while (match(TokenType.LESS, TokenType.LEQUAL, TokenType.GREATER, TokenType.GEQUAL)) {
+            Token op = previous();
+            Expr right = compareTo();
+            left = new Expr.Binary(left, op.type(), right, op.line());
+        }
+        return left;
+    }
+
+    private Expr addition() {
         // Create new expression for left side terms of equation
         Expr left = term();
         // Check if current token is PLUS or MINUS, indicating addition or subtraction, and move to next token
@@ -80,7 +159,7 @@ class Parser {
             // Create new expression for right side terms of equation
             Expr right = term();
             // Update created expression to Binary expression of left side terms + operator + right side terms
-            left = new Expr.Binary(left, op.text().charAt(0), right, op.line());
+            left = new Expr.Binary(left, op.type(), right, op.line());
         }
         // Return created expression
         return left;
@@ -96,19 +175,23 @@ class Parser {
             // Create new expression for right side unary of equation
             Expr right = unary();
             // Update created expression to Binary expression of left side unary + operator + right side unary
-            left = new Expr.Binary(left, op.text().charAt(0), right, op.line());
+            left = new Expr.Binary(left, op.type(), right, op.line());
         }
         // Return created expression
         return left;
     }
 
     private Expr unary() {
+        if (match(TokenType.NOT)) {
+            return new Expr.Un(previous().type(), unary(), previous().line());
+        }
         // Check if current token is MINUS, indicating a negative number, and move to next token
         if (match(TokenType.MINUS)) {
+            return new Expr.Un(previous().type(), unary(), previous().line());
             // Get previous token for line number
-            Token op = previous();
+//            Token op = previous();
             // Return Binary expression of 0 - the current token
-            return new Expr.Binary(new Expr.Num(0), '-', unary(), op.line());
+//            return new Expr.Binary(new Expr.Num(0, op.line()), TokenType.MINUS, unary(), op.line());
         }
         // Return primary expression containing numbers, variables, and parentheses
         return primary();
@@ -118,13 +201,20 @@ class Parser {
         // Check if current token is of type NUMBER and move to next token
         if (match(TokenType.NUMBER)) {
             // Return value of previous token as double
-            return new Expr.Num(Double.parseDouble(previous().text()));
+            return new Expr.Num(Double.parseDouble(previous().text()), previous().line());
+        }
+        if (match(TokenType.TRUE, TokenType.FALSE)) {
+            if (previous().type().equals(TokenType.TRUE)) {
+                return new Expr.Bool(true, previous().line());
+            } else {
+                return new Expr.Bool(false, previous().line());
+            }
         }
         // Check if current token is of type IDENTIFIER and move to next token
         if (match(TokenType.IDENTIFIER, TokenType.STRING)) {
             // Return previous token
             if (previous().type().equals(TokenType.STRING)) {
-                return new Expr.Str(previous().text());
+                return new Expr.Str(previous().text(), previous().line());
             } else {
                 return new Expr.Var(previous().text(), previous().line());
             }

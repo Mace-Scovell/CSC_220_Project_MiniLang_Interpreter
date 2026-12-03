@@ -1,12 +1,13 @@
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 // ---------------------------------------------------------------
 // Interpreter: walks the AST and runs it
 // ---------------------------------------------------------------
 class Interpreter {
-    private final Map<String, Object> vars = new HashMap<>();
+    private Environment env = new Environment(null);
 
     void run(List<Stmt> program) {
         // Run through list of statements
@@ -17,111 +18,217 @@ class Interpreter {
     }
 
     private void exec(Stmt s) {
-        // If statement matches type LET
-        if (s instanceof Stmt.Let(String name, Expr value, int line)) {
-            // Check if variable has already been declared
-            if (vars.containsKey(name)) {
-                // If true, throw error
-                throw new LangError(line, "Variable '" + name + "' is already declared.");
-            }
-            // Add value and name from statement to map
-            vars.put(name, evalValue(value));
-        }
-        // If statement matches type DISPLAY
-        else if (s instanceof Stmt.Display(Expr value)) {
-            // If value is of type Var, check if Var is a String
-            if (value instanceof Expr.Var(String name, int line) && vars.get(name) instanceof String) {
-                // If Var is String, print String to console
-                System.out.println(vars.get(name));
-            }
-            else {
-                // If value is not of type Var, but is of type Str
-                if (value instanceof Expr.Str(String text)) {
-                    // Print String to console
-                    System.out.println(text);
+        switch (s) {
+            case Stmt.Let(String name, Expr value, int line) -> env.define(name, eval(value), line);
+            case Stmt.Display(Expr value, int line) -> System.out.println(format(eval(value)));
+            case Stmt.Block(List<Stmt> statements, int line) -> {
+                Environment previous = env;
+                try {
+                    env = new Environment(previous);
+                    for (Stmt statement : statements) {
+                        exec(statement);
+                    }
                 }
-                else {
-                    // Evaluate the statement, format the output, print to console
-                    System.out.println(format(eval(value)));
+                finally {
+                    env = previous;
                 }
             }
-        } else if (s instanceof Stmt.Assign(String name, Expr value, int line)) {
-            if (!vars.containsKey(name)) {
-                throw new LangError(line, "Cannot assign to undeclared variable '" + name + "'. Initialize variable with 'let' first.");
+            case Stmt.If(Expr condition, Stmt then, Stmt otherwise, int line) -> {
+                if (eval(condition) instanceof Boolean) {
+                    if ((boolean) eval(condition)) {
+                        exec(then);
+                    } else if (otherwise != null){
+                        exec(otherwise);
+                    }
+                } else {
+                    throw new LangError(line, "Logic '" + condition + "' not produce boolean output");
+                }
             }
-            vars.put(name, evalValue(value));
+            case Stmt.While(Expr condition, Stmt then, int line) -> {
+                while ((boolean) eval(condition)) {
+                    exec(then);
+                }
+            }
+            case Stmt.Assign(String name, Expr value, int line) -> env.assign(name, eval(value), line);
+            case Stmt.Comment ignored -> {
+            }
+            default -> throw new LangError(s.line(), "Unexpected statement '" + s + "'.");
         }
     }
 
-    private double eval(Expr e) {
+    private Object eval(Expr e) {
         // If expression is an instance of type Number
-        if (e instanceof Expr.Num(double value1)) {
-            // Return value of expression as double
-            return value1;
-        }
-
-        // If expression is an instance type Variable
-        if (e instanceof Expr.Var(String name, int line)) {
-            if (vars.get(name) == null) {
-                throw new LangError(line, "Undeclared variable '" + name + "'.");
+        switch (e) {
+            case Expr.Num(double value, int line) -> {
+                // Return value of expression as double
+                return value;
             }
-            // Get value of variable from map using variable name
-            Double value = ((Number) vars.get(name)).doubleValue();
-            // Check if variable was initialized
-            if (value == null) {
-                // If not initialized, thrown an error
-                throw new LangError(line, "Undefined variable '" + name + "'.");
+            case Expr.Str(String str, int line) -> {
+                return str;
             }
-            // Return value of variable
-            return value;
-        }
-
-        // Make a copy of the expression
-        Expr.Binary b = (Expr.Binary) e;
-        // Evaluate value of left side of equation
-        double l = eval(b.left());
-        // Evaluate value of right side of equation
-        double r = eval(b.right());
-        // Evaluate left side and right side of equation using operator from equation
-        return switch (b.op()) {
-            case '+' -> l + r;
-            case '-' -> l - r;
-            case '*' -> l * r;
-            case '%' -> l % r;
-            case '/' -> {
-                // Check for division by 0
-                if (r == 0) {
-                    // Throw error if dividing by 0
-                    throw new LangError(b.line(), "Division by zero.");
+            case Expr.Bool(boolean bool, int line) -> {
+                return bool;
+            }
+            // If expression is an instance type Variable
+            case Expr.Var(String name, int line) -> {
+                // Get value of variable from map using variable name
+                Object value = env.get(name, line);
+                // Check if variable was initialized
+                if (value == null) {
+                    // If not initialized, thrown an error
+                    throw new LangError(line, "Undefined variable '" + name + "'.");
                 }
-                yield l / r;
-            }
-            case '^' -> {
-                double out = l;
-                for (int i = 1; i < r; i++) {
-                    out = out * l;
+                if (value instanceof Expr) {
+                    value = eval((Expr) value);
                 }
-                yield out;
+                // Return value of variable
+                return value;
             }
-            // Throw error if operator is not supported
-            default -> throw new LangError(b.line(), "Unknown operator '" + b.op() + "'.");
-        };
+            case Expr.Logical(Expr left, TokenType op, Expr right, int line) -> {
+                if (!(eval(left) instanceof Boolean)) {
+                    throw new LangError(line, "Expression '" + left + "' is not a boolean expression.");
+                }
+                if (!(eval(right) instanceof Boolean)) {
+                    throw new LangError(line, "Expression '" + right + "' is not a boolean expression.");
+                }
+                if (op == TokenType.OR) {
+                    if ((boolean) eval(left)) {
+                        return true;
+                    } else {
+                        return eval(right);
+                    }
+                }
+                if (op == TokenType.AND) {
+                    if ((boolean) eval(left)) {
+                        return eval(right);
+                    } else {
+                        return false;
+                    }
+                }
+                throw new LangError(line, "Operator '" + op + "' is not acceptable logic type.");
+            }
+            case Expr.Un(TokenType op, Expr operand, int line) -> {
+                switch (op) {
+                    case TokenType.MINUS -> {
+                        if (eval(operand) instanceof Double) {
+                            return 0 - (double) eval(operand);
+                        } else if (eval(operand) instanceof Expr.Binary || eval(operand) instanceof Expr.Un || operand instanceof Expr.Var){
+                            return 0 - (double) eval((Expr) eval(operand));
+                        } else {
+                            throw new LangError(line, "Operand of '-' must be a number.");
+                        }
+                    }
+                    case TokenType.NOT -> {
+                        if (eval(operand) instanceof Boolean) {
+                            return ! (boolean) eval(operand);
+                        } else {
+                            throw new LangError(line, "Operand of '!' must be a boolean.");
+                        }
+                    }
+                    default -> throw new LangError(line, "Unknown Unary.");
+                }
+            }
+            case null, default -> {
+                // Evaluate value of left side of equation
+                Object l = eval(((Expr.Binary) Objects.requireNonNull(e)).left());
+                // Evaluate value of right side of equation
+                Object r = eval(((Expr.Binary) e).right());
+                // Evaluate left side and right side of equation using operator from equation
+                return switch (((Expr.Binary) e).op()) {
+                    case TokenType.PLUS -> {
+                        if (l instanceof String || r instanceof String) {
+                            yield l + (String) r;
+                        } else {
+                            requireNumbers(l, r, e.line());
+                            yield (double) l + (double) r;
+                        }
+                    }
+                    case TokenType.MINUS -> {
+                        requireNumbers(l, r, e.line());
+                        yield (double) l - (double) r;
+                    }
+                    case TokenType.STAR -> {
+                        requireNumbers(l, r, e.line());
+                        yield (double) l * (double) r;
+                    }
+                    case TokenType.PERCENT -> {
+                        requireNumbers(l, r, e.line());
+                        yield (double) l % (double) r;
+                    }
+                    case TokenType.SLASH -> {
+                        requireNumbers(l, r, e.line());
+                        // Check for division by 0
+                        if ((double) r == 0) {
+                            // Throw error if dividing by 0
+                            throw new LangError(e.line(), "Division by zero.");
+                        }
+                        yield (double) l / (double) r;
+                    }
+                    case TokenType.CARROT -> {
+                        requireNumbers(l, r, e.line());
+                        double out = (double) l;
+                        for (int i = 1; i < (double) r; i++) {
+                            out = out * (double) l;
+                        }
+                        yield out;
+                    }
+                    case TokenType.EQUALTO -> Objects.equals(l, r);
+                    case TokenType.NEQUALTO -> !Objects.equals(l, r);
+                    case TokenType.LESS -> {
+                        requireNumbers(l, r, e.line());
+                        yield (double) l < (double) r;
+                    }
+                    case TokenType.LEQUAL -> {
+                        requireNumbers(l, r, e.line());
+                        yield (double) l <= (double) r;
+                    }
+                    case TokenType.GREATER -> {
+                        requireNumbers(l, r, e.line());
+                        yield (double) l > (double) r;
+                    }
+                    case TokenType.GEQUAL -> {
+                        requireNumbers(l, r, e.line());
+                        yield (double) l >= (double) r;
+                    }
+                    // Throw error if operator is not supported
+                    default -> throw new LangError(e.line(), "Unknown operator '" + ((Expr.Binary) e).op() + "'.");
+                };
+            }
+        }
     }
 
-    private String format(double d) {
-        // Check if double can be simplified
-        if (d == Math.floor(d) && !Double.isInfinite(d)) {
-            // Return double without trailing zeros
-            return String.valueOf((long) d);
+    private String format(Object d) {
+        if (d instanceof Expr.Un || d instanceof Expr.Num) {
+            Object temp = eval((Expr) d);
+            if ((double) temp == Math.floor((double) temp) && !Double.isInfinite((double) temp)) {
+                // Return double without trailing zeros
+                return String.valueOf((long) (double) temp);
+            }
         }
-        // Return double as normal
+        // Check if object is double
+        if (d instanceof Double) {
+            // Check if double can be simplified
+            if ((double) d == Math.floor((double) d) && !Double.isInfinite((double) d)) {
+                // Return double without trailing zeros
+                return String.valueOf((long) (double) d);
+            }
+        }
+        // Return object as normal
         return String.valueOf(d);
     }
 
-    private Object evalValue(Expr value) {
-        if (value instanceof Expr.Str(String str)) {
-            return str;
+    private void requireNumbers(Object left, Object right, int line) {
+        if (!left.getClass().equals(Double.class) ) {
+            throw new LangError(line, "Operand '" + left + "' is not a number.");
+        } else if (!right.getClass().equals(Double.class)) {
+            throw new LangError(line, "Operand '" + right + "' is not a number.");
         }
-        return eval(value);
     }
+
+//    private Object evalValue(Expr value) {
+//        if (value instanceof Expr.Str(String str)) {
+//            return str;
+//        }
+//        return eval(value);
+//    }
 }

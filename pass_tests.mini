@@ -1,0 +1,108 @@
+display ("--- 1 arithmetic ---");
+display (1 + 2 * 3);
+display ((1 + 2) * 3);
+display (10 - 3 - 2);
+display (100 / 5 / 2);
+display (-5 + 3);
+display (- -4);
+display (2 * -3);
+display (7 / 2);
+display (1.5 + 1.5);
+
+display ("--- 2 comparison and equality ---");
+display (1 < 2);
+display (2 <= 2);
+display (3 > 3);
+display (3 >= 4);
+display (5 == 5);
+display (5 != 5);
+display (5 == "5");
+display (true == true);
+display ("a" == "a");
+
+display ("--- 3 logic precedence ---");
+display (true or false and false);
+display (1 + 2 * 3 == 7);
+display (1 + 1 < 3 and 2 * 2 == 4);
+
+display ("--- 4 short circuit ---");
+let zero = 0;
+display (zero != 0 and 10 / zero > 2);
+display (zero == 0 or 10 / zero > 2);
+
+display ("--- 5 variables ---");
+let a = 1;
+a = a + 1;
+a = a * 10;
+display (a);
+let s = "hi";
+display (s);
+s = "bye";
+display (s);
+
+display ("--- 6 scope ---");
+let x = 1;
+{
+    let x = 2;
+    display (x);
+}
+display (x);
+let n = 0;
+{
+    n = 5;
+}
+display (n);
+{
+    let seen = x + 100;
+    display (seen);
+}
+{
+    {
+        {
+            let deep = 42;
+            display (deep + x);
+        }
+    }
+}
+
+display ("--- 7 if / else ---");
+if (true) display ("then");
+if (false) display ("no"); else display ("else");
+if (1 < 2) { display ("block then"); } else { display ("block else"); }
+if (false) { display ("never"); }
+if (true) if (false) display ("a"); else display ("dangling else");
+
+display ("--- 8 while ---");
+let i = 0;
+while (i < 3) {
+    let t = i * 2;
+    display (t);
+    i = i + 1;
+}
+let total = 0;
+let k = 1;
+while (k <= 5) {
+    total = total + k;
+    k = k + 1;
+}
+display (total);
+while (false) { display ("never"); }
+
+display ("--- 9 nested loops ---");
+let r = 0;
+while (r < 2) {
+    let c = 0;
+    while (c < 2) {
+        display (r * 10 + c);
+        c = c + 1;
+    }
+    r = r + 1;
+}
+
+display ("--- 10 whitespace ---");
+display(1);
+display    (  2  )  ;
+display (
+3
+);
+display ("--- done ---");

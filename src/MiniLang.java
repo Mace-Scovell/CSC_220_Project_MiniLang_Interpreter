@@ -5,7 +5,7 @@ void main() throws Exception {
 //        Scanner kb = new Scanner(System.in);
 //        System.out.printf("Path to MiniLang compatible file: ");
 //        Str path = kb.nextLine();
-    String path = "C:\\Users\\DSJM\\IdeaProjects\\CSC 220 Project - MiniLang Interpreter\\testfile.txt";
+    String path = "C:\\Users\\DSJM\\IdeaProjects\\CSC 220 Project - MiniLang Interpreter\\pass_tests.mini";
     String source = Files.readString(Path.of(path));
 
     try {
@@ -16,7 +16,7 @@ void main() throws Exception {
 
         List<Stmt> program = new Parser(tokens).parse();
         // Uncomment to debug the parser:
-//             program.forEach(System.out::println);
+             program.forEach(System.out::println);
 
         new Interpreter().run(program);
 
@@ -25,4 +25,3 @@ void main() throws Exception {
         System.exit(1);
     }
 }
-
