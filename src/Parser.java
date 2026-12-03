@@ -99,6 +99,26 @@ class Parser {
         }
         // If token does not match known token types, throw error
         throw new LangError(peek().line(), "Expected a statement but found '" + peek().text() + "'.");
+    
+    
+        if (match(TokenType.IDENTIFIER)) {
+            Token name = previous();
+        
+            if (match(TokenType.LPAREN)) {
+                java.util.List<Expr> arguments = new java.util.ArrayList<>();
+        
+                if (!check(TokenType.RPAREN)) {
+                    do {
+                        arguments.add(expression());
+                    } while (match(TokenType.COMMA));
+                }
+        
+                consume(TokenType.RPAREN, "Expected ')' after function arguments.");
+                return new Expr.Call(name.text(), arguments, name.line());
+            }
+        
+            return new Expr.Var(name.text(), name.line());
+        }    
     }
 
     private Expr expression() {
