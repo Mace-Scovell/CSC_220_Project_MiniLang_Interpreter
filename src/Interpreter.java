@@ -1,6 +1,4 @@
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 // ---------------------------------------------------------------
@@ -20,8 +18,8 @@ class Interpreter {
     private void exec(Stmt s) {
         switch (s) {
             case Stmt.Let(String name, Expr value, int line) -> env.define(name, eval(value), line);
-            case Stmt.Display(Expr value, int line) -> System.out.println(format(eval(value)));
-            case Stmt.Block(List<Stmt> statements, int line) -> {
+            case Stmt.Display(Expr value, _) -> System.out.println(format(eval(value)));
+            case Stmt.Block(List<Stmt> statements, _) -> {
                 Environment previous = env;
                 try {
                     env = new Environment(previous);
@@ -44,7 +42,7 @@ class Interpreter {
                     throw new LangError(line, "Logic '" + condition + "' not produce boolean output");
                 }
             }
-            case Stmt.While(Expr condition, Stmt then, int line) -> {
+            case Stmt.While(Expr condition, Stmt then, _) -> {
                 while ((boolean) eval(condition)) {
                     exec(then);
                 }
@@ -59,14 +57,14 @@ class Interpreter {
     private Object eval(Expr e) {
         // If expression is an instance of type Number
         switch (e) {
-            case Expr.Num(double value, int line) -> {
+            case Expr.Num(double value, _) -> {
                 // Return value of expression as double
                 return value;
             }
-            case Expr.Str(String str, int line) -> {
+            case Expr.Str(String str, _) -> {
                 return str;
             }
-            case Expr.Bool(boolean bool, int line) -> {
+            case Expr.Bool(boolean bool, _) -> {
                 return bool;
             }
             // If expression is an instance type Variable
