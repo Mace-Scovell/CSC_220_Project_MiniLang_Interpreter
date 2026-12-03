@@ -164,6 +164,7 @@ class Lexer {
                     case '}' -> TokenType.RBRACKET;
                     case '^' -> TokenType.CARROT;
                     case ';' -> TokenType.SEMICOLON;
+                    case ',' -> TokenType.COMMA;
                     // Throw error if character is not a known token type
                     default -> throw new LangError(line, "Unexpected character '" + c + "'.");
                 };
