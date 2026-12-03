@@ -40,5 +40,6 @@ enum TokenType {
     SQRT,
     MIN,
     MAX,
-    EOF
+    EOF,
+    COMMA,
 }
