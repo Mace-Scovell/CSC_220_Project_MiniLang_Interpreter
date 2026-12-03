@@ -126,6 +126,80 @@ class Interpreter {
                     default -> throw new LangError(line, "Unknown Unary.");
                 }
             }
+                case Expr.Call(String functionName, java.util.List<Expr> arguments, int line) -> {
+    java.util.List<Object> values = new java.util.ArrayList<>();
+
+    for (Expr argument : arguments) {
+        values.add(eval(argument));
+    }
+
+    return switch (functionName) {
+        case "abs" -> {
+            requireArgumentCount(functionName, values, 1, line);
+            requireDoubleArgument(functionName, values, 0, line);
+            yield BuiltInFunctions.abs((double) values.get(0));
+        }
+        case "sqrt" -> {
+            requireArgumentCount(functionName, values, 1, line);
+            requireDoubleArgument(functionName, values, 0, line);
+            yield BuiltInFunctions.sqrt((double) values.get(0));
+        }
+        case "min" -> {
+            requireArgumentCount(functionName, values, 2, line);
+            requireDoubleArgument(functionName, values, 0, line);
+            requireDoubleArgument(functionName, values, 1, line);
+            yield BuiltInFunctions.min(
+                (double) values.get(0),
+                (double) values.get(1)
+            );
+        }
+        case "max" -> {
+            requireArgumentCount(functionName, values, 2, line);
+            requireDoubleArgument(functionName, values, 0, line);
+            requireDoubleArgument(functionName, values, 1, line);
+            yield BuiltInFunctions.max(
+                (double) values.get(0),
+                (double) values.get(1)
+            );
+        }
+        case "pow" -> {
+            requireArgumentCount(functionName, values, 2, line);
+            requireDoubleArgument(functionName, values, 0, line);
+            requireDoubleArgument(functionName, values, 1, line);
+
+            double exponent = (double) values.get(1);
+            if (exponent != Math.rint(exponent)) {
+                throw new LangError(
+                    line,
+                    "Pow exponent must be an integer."
+                );
+            }
+
+            yield BuiltInFunctions.pow(
+                (double) values.get(0),
+                (int) exponent
+            );
+        }
+        case "factorial" -> {
+            requireArgumentCount(functionName, values, 1, line);
+            requireDoubleArgument(functionName, values, 0, line);
+
+            double value = (double) values.get(0);
+            if (value != Math.rint(value)) {
+                throw new LangError(
+                    line,
+                    "Factorial argument must be a non-negative integer."
+                );
+            }
+
+            yield BuiltInFunctions.factorial((int) value);
+        }
+        default -> throw new LangError(
+            line,
+            "Unknown function '" + functionName + "'."
+        );
+    };
+}
             case null, default -> {
                 // Evaluate value of left side of equation
                 Object l = eval(((Expr.Binary) Objects.requireNonNull(e)).left());
@@ -253,5 +327,32 @@ class Interpreter {
         throw new RuntimeException(
             "Error: Unknown function '" + functionName + "'"
         );
+}
+private void requireArgumentCount(
+        String name,
+        java.util.List<Object> arguments,
+        int expected,
+        int line) {
+    if (arguments.size() != expected) {
+        throw new LangError(
+            line,
+            "Function '" + name + "' expects " + expected
+                + " argument(s), got " + arguments.size() + "."
+        );
+    }
+}
+
+private void requireDoubleArgument(
+        String name,
+        java.util.List<Object> arguments,
+        int index,
+        int line) {
+    if (!(arguments.get(index) instanceof Double)) {
+        throw new LangError(
+            line,
+            "Argument " + (index + 1) + " of '" + name
+                + "' must be a number."
+        );
+    }
 }
 }
