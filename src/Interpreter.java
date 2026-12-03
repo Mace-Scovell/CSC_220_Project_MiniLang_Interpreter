@@ -126,7 +126,35 @@ class Interpreter {
                     default -> throw new LangError(line, "Unknown Unary.");
                 }
             }
-                case Expr.Call(String functionName, java.util.List<Expr> arguments, int line) -> {
+               
+                
+            private void requireArgumentCount(
+        String name,
+        java.util.List<Object> arguments,
+        int expected,
+        int line) {
+    if (arguments.size() != expected) {
+        throw new LangError(
+                line,
+                "Function '" + name + "' expects " + expected
+                        + " argument(s), got " + arguments.size() + ".");
+    }
+}
+
+private void requireDoubleArgument(
+        String name,
+        java.util.List<Object> arguments,
+        int index,
+        int line) {
+    if (!(arguments.get(index) instanceof Double)) {
+        throw new LangError(
+                line,
+                "Argument " + (index + 1) + " of '" + name
+                        + "' must be a number.");
+    }
+}
+            
+        case Expr.Call(String functionName, java.util.List<Expr> arguments, int line) -> {
     java.util.List<Object> values = new java.util.ArrayList<>();
 
     for (Expr argument : arguments) {
@@ -328,31 +356,5 @@ class Interpreter {
             "Error: Unknown function '" + functionName + "'"
         );
 }
-private void requireArgumentCount(
-        String name,
-        java.util.List<Object> arguments,
-        int expected,
-        int line) {
-    if (arguments.size() != expected) {
-        throw new LangError(
-            line,
-            "Function '" + name + "' expects " + expected
-                + " argument(s), got " + arguments.size() + "."
-        );
-    }
-}
 
-private void requireDoubleArgument(
-        String name,
-        java.util.List<Object> arguments,
-        int index,
-        int line) {
-    if (!(arguments.get(index) instanceof Double)) {
-        throw new LangError(
-            line,
-            "Argument " + (index + 1) + " of '" + name
-                + "' must be a number."
-        );
-    }
-}
 }
