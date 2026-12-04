@@ -36,10 +36,6 @@ enum TokenType {
     WHILE,
     TRUE,
     FALSE,
-    ABS,
-    SQRT,
-    MIN,
-    MAX,
-    EOF,
     COMMA,
+    EOF
 }

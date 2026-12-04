@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -6,18 +7,20 @@ import java.util.Map;
 // Lexer: characters -> tokens
 // ---------------------------------------------------------------
 class Lexer {
-    private static final Map<String, TokenType> KEYWORDS = Map.of(
-            "let", TokenType.LET,
-            "display", TokenType.DISPLAY,
-            "if", TokenType.IF,
-            "else", TokenType.ELSE,
-            "elif", TokenType.ELIF,
-            "and", TokenType.AND,
-            "or", TokenType.OR,
-            "while", TokenType.WHILE,
-            "true", TokenType.TRUE,
-            "false", TokenType.FALSE
-    );
+    private static final Map<String, TokenType> KEYWORDS = new HashMap<>();;
+
+    static {
+        KEYWORDS.put("let", TokenType.LET);
+        KEYWORDS.put("display", TokenType.DISPLAY);
+        KEYWORDS.put("if", TokenType.IF);
+        KEYWORDS.put("else", TokenType.ELSE);
+        KEYWORDS.put("elif", TokenType.ELIF);
+        KEYWORDS.put("and", TokenType.AND);
+        KEYWORDS.put("or", TokenType.OR);
+        KEYWORDS.put("while", TokenType.WHILE);
+        KEYWORDS.put("true", TokenType.TRUE);
+        KEYWORDS.put("false", TokenType.FALSE);
+    }
 
     private final String src;
     private int pos = 0;

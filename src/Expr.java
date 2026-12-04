@@ -1,3 +1,5 @@
+import java.util.List;
+
 // ---------------------------------------------------------------
 // AST nodes
 // ---------------------------------------------------------------
@@ -15,8 +17,8 @@ sealed interface Expr {
     }
     record Bool(boolean bool, int line) implements Expr {
     }
-    record Un(TokenType op, Expr operand, int line) implements Expr{
+    record Un(TokenType op, Expr operand, int line) implements Expr {
     }
-
-
+    record Call(String name, List<Expr> args, int line) implements Expr {
+    }
 }

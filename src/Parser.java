@@ -99,26 +99,6 @@ class Parser {
         }
         // If token does not match known token types, throw error
         throw new LangError(peek().line(), "Expected a statement but found '" + peek().text() + "'.");
-    
-    
-        if (match(TokenType.IDENTIFIER)) {
-            Token name = previous();
-        
-            if (match(TokenType.LPAREN)) {
-                java.util.List<Expr> arguments = new java.util.ArrayList<>();
-        
-                if (!check(TokenType.RPAREN)) {
-                    do {
-                        arguments.add(expression());
-                    } while (match(TokenType.COMMA));
-                }
-        
-                consume(TokenType.RPAREN, "Expected ')' after function arguments.");
-                return new Expr.Call(name.text(), arguments, name.line());
-            }
-        
-            return new Expr.Var(name.text(), name.line());
-        }    
     }
 
     private Expr expression() {
@@ -202,16 +182,12 @@ class Parser {
     }
 
     private Expr unary() {
-        if (match(TokenType.NOT)) {
-            return new Expr.Un(previous().type(), unary(), previous().line());
-        }
+//        if (match(TokenType.NOT)) {
+//            return new Expr.Un(previous().type(), unary(), previous().line());
+//        }
         // Check if current token is MINUS, indicating a negative number, and move to next token
-        if (match(TokenType.MINUS)) {
+        if (match(TokenType.MINUS, TokenType.NOT)) {
             return new Expr.Un(previous().type(), unary(), previous().line());
-            // Get previous token for line number
-//            Token op = previous();
-            // Return Binary expression of 0 - the current token
-//            return new Expr.Binary(new Expr.Num(0, op.line()), TokenType.MINUS, unary(), op.line());
         }
         // Return primary expression containing numbers, variables, and parentheses
         return primary();
@@ -232,12 +208,22 @@ class Parser {
         }
         // Check if current token is of type IDENTIFIER and move to next token
         if (match(TokenType.IDENTIFIER, TokenType.STRING)) {
-            // Return previous token
-            if (previous().type().equals(TokenType.STRING)) {
-                return new Expr.Str(previous().text(), previous().line());
-            } else {
-                return new Expr.Var(previous().text(), previous().line());
+            Token prev = previous();
+            if (match(TokenType.LPAREN)) {
+                List<Expr> args = new ArrayList<>();
+                if (!check(TokenType.RPAREN)) {
+                    do {
+                        args.add(expression());
+                    } while (match(TokenType.COMMA));
+                }
+                consume(TokenType.RPAREN, "Expected ')' after arguments.");
+                return new Expr.Call(prev.text(), args, prev.line());
             }
+            // Return previous token
+            if (prev.type().equals(TokenType.STRING)) {
+                return new Expr.Str(prev.text(), prev.line());
+            }
+            return new Expr.Var(prev.text(), prev.line());
         }
         // Check if current token is of type LPAREN and move to next token
         if (match(TokenType.LPAREN)) {
@@ -252,7 +238,6 @@ class Parser {
         throw new LangError(peek().line(), "Expected an expression but found '" + peek().text() + "'.");
     }
 
-    // --- helpers ---
     private boolean match(TokenType... types) {
         // Check if current token matches any of the provided token types
         for (TokenType t : types) {
@@ -289,76 +274,3 @@ class Parser {
         throw new LangError(peek().line(), message);
     }
 }
-
- 
-
-    // abs(x)
-    public static double abs(double x) {
-        return (x < 0) ? -x : x;
-    }
-
-    // min(x, y)
-    public static double min(double x, double y) {
-        return (x < y) ? x : y;
-    }
-
-    // max(x, y)
-    public static double max(double x, double y) {
-        return (x > y) ? x : y;
-    }
-
-    // pow(x, y) - integer exponents
-    public static double pow(double base, int exp) {
-        double result = 1;
-
-        if (exp >= 0) {
-            for (int i = 0; i < exp; i++) {
-                result *= base;
-            }
-        } else {
-            for (int i = 0; i < -exp; i++) {
-                result *= base;
-            }
-            result = 1 / result;
-        }
-
-        return result;
-    }
-
-    // sqrt(x) using Newton-Raphson Method
-    public static double sqrt(double x) {
-        if (x < 0) {
-            throw new RuntimeException(
-                "Error: Cannot take square root of a negative number."
-            );
-        }
-
-        if (x == 0) {
-            return 0;
-        }
-
-        double guess = x / 2.0;
-
-        for (int i = 0; i < 20; i++) {
-            guess = (guess + x / guess) / 2.0;
-        }
-
-        return guess;
-    }
-
-    // Custom Function: factorial(x)
-    public static double factorial(int n) {
-        if (n < 0) {
-            throw new RuntimeException(
-                "Error: Factorial requires a non-negative integer."
-            );
-        }
-
-        double result = 1;
-
-        for (int i = 2; i <= n; i++) {
-            result *= i;
-        }
-
-        return result;
-    }

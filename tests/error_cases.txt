@@ -1,0 +1,226 @@
+### 1 | unexpected
+let x = 5 @ 3;
+
+### 1 | expected
+let x = 5
+
+### 1 | expected
+let = 5;
+
+### 1 | expected
+let 5 = 5;
+
+### 1 | expected
+display 5;
+
+### 1 | expected
+display (5;
+
+### 1 | expected
+display ((1 + 2);
+
+### 1 | expected
+display (1 +);
+
+### 1 | expected
+x 5;
+
+### 1 | expected
+;
+
+### 1 | string
+let s = "hello;
+
+### 1 | error
+display (1.2.3);
+
+### 1 | expected
+{ display (1);
+
+### 1 | expected
+display (1);}
+
+### 1 | expected
+if (true) display (1); else
+
+### 1 | expected
+if true display (1);
+
+### 1 | expected
+while (true display (1);
+
+### 1 | expected
+if (x = 5) display (1);
+
+### 4 | undefined
+let a = 1;
+let b = 2;
+let c = 3;
+display (nope);
+
+### 3 | division
+display (1);
+display (2);
+display (1 / 0);
+
+### 4 | expected
+let a = 1;
+
+
+let b = ;
+
+### 2 | already
+let x = 1;
+let x = 2;
+
+### 3 | already
+let x = 1;
+{
+    let x = 2;
+}
+
+### 3 | already
+{
+    let t = 1;
+    let t = 2;
+}
+
+### 1 | undeclared
+y = 5;
+
+### 2 | undeclared
+{
+    z = 1;
+}
+
+### 1 | undefined
+display (nope);
+
+### 1 | undefined
+let x = x + 1;
+
+### 2 | undefined
+{ let inner = 1; }
+display (inner);
+
+### 6 | undefined
+let i = 0;
+while (i < 1) {
+    let t = 1;
+    i = i + 1;
+}
+display (t);
+
+### 1 | division
+display (1 / 0);
+
+### 1 | number
+display (1 + true);
+
+### 1 | number
+display (true + true);
+
+### 1 | number
+display (-"hi");
+
+### 1 | number
+display ("a" < "b");
+
+### 1 | number
+display (true < false);
+
+### 1 | number
+display ("a" - "b");
+
+### 1 | boolean
+if (5) display (1);
+
+### 1 | boolean
+if (1 + 1) display (1);
+
+### 1 | boolean
+while ("yes") { }
+
+### 1 | boolean
+display (5 and true);
+
+### 1 | boolean
+display (true and 5);
+
+### 1 | boolean
+display (false or 5);
+
+### 1 | argument
+display (abs ());
+
+### 1 | argument
+display (abs (1, 2));
+
+### 1 | number
+display (abs ("hi"));
+
+### 1 | number
+display (abs (true));
+
+### 1 | sqrt
+display (sqrt (-1));
+
+### 1 | number
+display (sqrt ("4"));
+
+### 1 | argument
+display (min (1));
+
+### 1 | argument
+display (max (1, 2, 3));
+
+### 1 | number
+display (min ("a", "b"));
+
+### 1 | number
+display (max (1, "b"));
+
+### 1 | argument
+display (fact ());
+
+### 1 | fact
+display (fact (-1));
+
+### 1 | fact
+display (fact (2.5));
+
+### 1 | number
+display (fact ("5"));
+
+### 1 | number
+display (fact (true));
+
+### 1 | expected
+display (max (1,));
+
+### 1 | expected
+display (max (,1));
+
+### 1 | expected
+display (max (1 2));
+
+### 1 | expected
+display (abs (5);
+
+### 1 | undefined
+display (Abs (-5));
+
+### 1 | undefined
+display (nope (1));
+
+### 1 | undefined
+display (abs);
+
+### 1 | expected
+abs (5);
+
+### 1 | division
+display (abs (1 / 0));
+
+### 1 | division
+display (max (1 / 0, nope));

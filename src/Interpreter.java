@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -56,245 +57,149 @@ class Interpreter {
 
     private Object eval(Expr e) {
         // If expression is an instance of type Number
-        switch (e) {
-            case Expr.Num(double value, _) -> {
-                // Return value of expression as double
-                return value;
+        if (e instanceof Expr.Num(double value, _)) {
+            // Return value of expression as double
+            return value;
+        }
+        if (e instanceof Expr.Str(String str, _)) {
+            return str;
+        }
+        if (e instanceof Expr.Bool(boolean bool, _)) {
+            return bool;
+        }
+        // If expression is an instance type Variable
+        if (e instanceof Expr.Var(String name, int line)) {
+            // Get value of variable from map using variable name
+            Object value = env.get(name, line);
+            // Check if variable was initialized
+            if (value == null) {
+                // If not initialized, thrown an error
+                throw new LangError(line, "Undefined variable '" + name + "'.");
             }
-            case Expr.Str(String str, _) -> {
-                return str;
+            if (value instanceof Expr) {
+                value = eval((Expr) value);
             }
-            case Expr.Bool(boolean bool, _) -> {
-                return bool;
-            }
-            // If expression is an instance type Variable
-            case Expr.Var(String name, int line) -> {
-                // Get value of variable from map using variable name
-                Object value = env.get(name, line);
-                // Check if variable was initialized
-                if (value == null) {
-                    // If not initialized, thrown an error
-                    throw new LangError(line, "Undefined variable '" + name + "'.");
-                }
-                if (value instanceof Expr) {
-                    value = eval((Expr) value);
-                }
-                // Return value of variable
-                return value;
-            }
-            case Expr.Logical(Expr left, TokenType op, Expr right, int line) -> {
-                if (!(eval(left) instanceof Boolean)) {
-                    throw new LangError(line, "Expression '" + left + "' is not a boolean expression.");
-                }
-                if (!(eval(right) instanceof Boolean)) {
-                    throw new LangError(line, "Expression '" + right + "' is not a boolean expression.");
-                }
-                if (op == TokenType.OR) {
-                    if ((boolean) eval(left)) {
-                        return true;
-                    } else {
-                        return eval(right);
-                    }
-                }
-                if (op == TokenType.AND) {
-                    if ((boolean) eval(left)) {
-                        return eval(right);
-                    } else {
-                        return false;
-                    }
-                }
+            // Return value of variable
+            return value;
+        }
+        if (e instanceof Expr.Logical(Expr left, TokenType op, Expr right, int line)) {
+            if (op != TokenType.OR && op != TokenType.AND) {
                 throw new LangError(line, "Operator '" + op + "' is not acceptable logic type.");
             }
-            case Expr.Un(TokenType op, Expr operand, int line) -> {
-                switch (op) {
-                    case TokenType.MINUS -> {
-                        if (eval(operand) instanceof Double) {
-                            return 0 - (double) eval(operand);
-                        } else if (eval(operand) instanceof Expr.Binary || eval(operand) instanceof Expr.Un || operand instanceof Expr.Var){
-                            return 0 - (double) eval((Expr) eval(operand));
-                        } else {
-                            throw new LangError(line, "Operand of '-' must be a number.");
-                        }
+            if (!(eval(left) instanceof Boolean l)) {
+                throw new LangError(line, "Expression '" + left + "' is not a boolean expression.");
+            }
+            if (op == TokenType.OR && l) {
+                return true;
+            }
+            if (op == TokenType.AND && !l) {
+                return false;
+            }
+            if (!(eval(right) instanceof Boolean r)) {
+                throw new LangError(line, "Expression '" + right + "' is not a boolean expression.");
+            }
+            return r;
+        }
+        if (e instanceof Expr.Un(TokenType op, Expr operand, int line)) {
+            switch (op) {
+                case MINUS -> {
+                    Object v = eval(operand);
+                    if (v instanceof Double d) {
+                        return -d;
+                    } else if (v instanceof Expr inner) {
+                        return -(double) eval(inner);
+                    } else {
+                        throw new LangError(line, "Operand of '-' must be a number.");
                     }
-                    case TokenType.NOT -> {
-                        if (eval(operand) instanceof Boolean) {
-                            return ! (boolean) eval(operand);
-                        } else {
-                            throw new LangError(line, "Operand of '!' must be a boolean.");
-                        }
+                }
+                case NOT -> {
+                    if (eval(operand) instanceof Boolean b) {
+                        return !b;
+                    } else {
+                        throw new LangError(line, "Operand of '!' must be a boolean.");
                     }
-                    default -> throw new LangError(line, "Unknown Unary.");
+                }
+                default -> throw new LangError(line, "Unknown Unary.");
+            }
+        }
+        if (e instanceof Expr.Call(String name, List<Expr> args, int line)) {
+            BuiltIns.BuiltIn fn = BuiltIns.Table.get(name);
+            if (fn == null) {
+                throw new LangError(line, "Undefined function '" + name + "'.");
+            }
+            if (args.size() != fn.argCount()) {
+                throw new LangError(line, name + "() expects " + fn.argCount() + " argument(s) but only got " + args.size() + ".");
+            }
+            List<Object> values = new ArrayList<>();
+            for (Expr arg : args) {
+                values.add(eval(arg));
+            }
+            return fn.body().call(values, line);
+        }
+
+        // Fallback: binary expression
+        assert e instanceof Expr.Binary;
+        Object l = eval(((Expr.Binary) e).left());
+        Object r = eval(((Expr.Binary) e).right());
+        return switch (((Expr.Binary) e).op()) {
+            case TokenType.PLUS -> {
+                if (l instanceof String || r instanceof String) {
+                    yield l + (String) r;
+                } else {
+                    requireNumbers(l, r, e.line());
+                    yield (double) l + (double) r;
                 }
             }
-               
-                
-            private void requireArgumentCount(
-        String name,
-        java.util.List<Object> arguments,
-        int expected,
-        int line) {
-    if (arguments.size() != expected) {
-        throw new LangError(
-                line,
-                "Function '" + name + "' expects " + expected
-                        + " argument(s), got " + arguments.size() + ".");
-    }
-}
-
-private void requireDoubleArgument(
-        String name,
-        java.util.List<Object> arguments,
-        int index,
-        int line) {
-    if (!(arguments.get(index) instanceof Double)) {
-        throw new LangError(
-                line,
-                "Argument " + (index + 1) + " of '" + name
-                        + "' must be a number.");
-    }
-}
-            
-        case Expr.Call(String functionName, java.util.List<Expr> arguments, int line) -> {
-    java.util.List<Object> values = new java.util.ArrayList<>();
-
-    for (Expr argument : arguments) {
-        values.add(eval(argument));
-    }
-
-    return switch (functionName) {
-        case "abs" -> {
-            requireArgumentCount(functionName, values, 1, line);
-            requireDoubleArgument(functionName, values, 0, line);
-            yield BuiltInFunctions.abs((double) values.get(0));
-        }
-        case "sqrt" -> {
-            requireArgumentCount(functionName, values, 1, line);
-            requireDoubleArgument(functionName, values, 0, line);
-            yield BuiltInFunctions.sqrt((double) values.get(0));
-        }
-        case "min" -> {
-            requireArgumentCount(functionName, values, 2, line);
-            requireDoubleArgument(functionName, values, 0, line);
-            requireDoubleArgument(functionName, values, 1, line);
-            yield BuiltInFunctions.min(
-                (double) values.get(0),
-                (double) values.get(1)
-            );
-        }
-        case "max" -> {
-            requireArgumentCount(functionName, values, 2, line);
-            requireDoubleArgument(functionName, values, 0, line);
-            requireDoubleArgument(functionName, values, 1, line);
-            yield BuiltInFunctions.max(
-                (double) values.get(0),
-                (double) values.get(1)
-            );
-        }
-        case "pow" -> {
-            requireArgumentCount(functionName, values, 2, line);
-            requireDoubleArgument(functionName, values, 0, line);
-            requireDoubleArgument(functionName, values, 1, line);
-
-            double exponent = (double) values.get(1);
-            if (exponent != Math.rint(exponent)) {
-                throw new LangError(
-                    line,
-                    "Pow exponent must be an integer."
-                );
+            case TokenType.MINUS -> {
+                requireNumbers(l, r, e.line());
+                yield (double) l - (double) r;
             }
-
-            yield BuiltInFunctions.pow(
-                (double) values.get(0),
-                (int) exponent
-            );
-        }
-        case "factorial" -> {
-            requireArgumentCount(functionName, values, 1, line);
-            requireDoubleArgument(functionName, values, 0, line);
-
-            double value = (double) values.get(0);
-            if (value != Math.rint(value)) {
-                throw new LangError(
-                    line,
-                    "Factorial argument must be a non-negative integer."
-                );
+            case TokenType.STAR -> {
+                requireNumbers(l, r, e.line());
+                yield (double) l * (double) r;
             }
-
-            yield BuiltInFunctions.factorial((int) value);
-        }
-        default -> throw new LangError(
-            line,
-            "Unknown function '" + functionName + "'."
-        );
-    };
-}
-            case null, default -> {
-                // Evaluate value of left side of equation
-                Object l = eval(((Expr.Binary) Objects.requireNonNull(e)).left());
-                // Evaluate value of right side of equation
-                Object r = eval(((Expr.Binary) e).right());
-                // Evaluate left side and right side of equation using operator from equation
-                return switch (((Expr.Binary) e).op()) {
-                    case TokenType.PLUS -> {
-                        if (l instanceof String || r instanceof String) {
-                            yield l + (String) r;
-                        } else {
-                            requireNumbers(l, r, e.line());
-                            yield (double) l + (double) r;
-                        }
-                    }
-                    case TokenType.MINUS -> {
-                        requireNumbers(l, r, e.line());
-                        yield (double) l - (double) r;
-                    }
-                    case TokenType.STAR -> {
-                        requireNumbers(l, r, e.line());
-                        yield (double) l * (double) r;
-                    }
-                    case TokenType.PERCENT -> {
-                        requireNumbers(l, r, e.line());
-                        yield (double) l % (double) r;
-                    }
-                    case TokenType.SLASH -> {
-                        requireNumbers(l, r, e.line());
-                        // Check for division by 0
-                        if ((double) r == 0) {
-                            // Throw error if dividing by 0
-                            throw new LangError(e.line(), "Division by zero.");
-                        }
-                        yield (double) l / (double) r;
-                    }
-                    case TokenType.CARROT -> {
-                        requireNumbers(l, r, e.line());
-                        double out = (double) l;
-                        for (int i = 1; i < (double) r; i++) {
-                            out = out * (double) l;
-                        }
-                        yield out;
-                    }
-                    case TokenType.EQUALTO -> Objects.equals(l, r);
-                    case TokenType.NEQUALTO -> !Objects.equals(l, r);
-                    case TokenType.LESS -> {
-                        requireNumbers(l, r, e.line());
-                        yield (double) l < (double) r;
-                    }
-                    case TokenType.LEQUAL -> {
-                        requireNumbers(l, r, e.line());
-                        yield (double) l <= (double) r;
-                    }
-                    case TokenType.GREATER -> {
-                        requireNumbers(l, r, e.line());
-                        yield (double) l > (double) r;
-                    }
-                    case TokenType.GEQUAL -> {
-                        requireNumbers(l, r, e.line());
-                        yield (double) l >= (double) r;
-                    }
-                    // Throw error if operator is not supported
-                    default -> throw new LangError(e.line(), "Unknown operator '" + ((Expr.Binary) e).op() + "'.");
-                };
+            case TokenType.PERCENT -> {
+                requireNumbers(l, r, e.line());
+                yield (double) l % (double) r;
             }
-        }
+            case TokenType.SLASH -> {
+                requireNumbers(l, r, e.line());
+                // Check for division by 0
+                if ((double) r == 0) {
+                    // Throw error if dividing by 0
+                    throw new LangError(e.line(), "Division by zero.");
+                }
+                yield (double) l / (double) r;
+            }
+            case TokenType.CARROT -> {
+                requireNumbers(l, r, e.line());
+                double out = (double) l;
+                for (int i = 1; i < (double) r; i++) {
+                    out = out * (double) l;
+                }
+                yield out;
+            }
+            case TokenType.EQUALTO -> Objects.equals(l, r);
+            case TokenType.NEQUALTO -> !Objects.equals(l, r);
+            case TokenType.LESS -> {
+                requireNumbers(l, r, e.line());
+                yield (double) l < (double) r;
+            }
+            case TokenType.LEQUAL -> {
+                requireNumbers(l, r, e.line());
+                yield (double) l <= (double) r;
+            }
+            case TokenType.GREATER -> {
+                requireNumbers(l, r, e.line());
+                yield (double) l > (double) r;
+            }
+            case TokenType.GEQUAL -> {
+                requireNumbers(l, r, e.line());
+                yield (double) l >= (double) r;
+            }
+            // Throw error if operator is not supported
+            default -> throw new LangError(e.line(), "Unknown operator '" + ((Expr.Binary) e).op() + "'.");
+        };
     }
 
     private String format(Object d) {
@@ -331,30 +236,4 @@ private void requireDoubleArgument(
 //        }
 //        return eval(value);
 //    }
-    switch (functionName) {
-
-    case "abs":
-        return BuiltInFunctions.abs(arg1);
-
-    case "sqrt":
-        return BuiltInFunctions.sqrt(arg1);
-
-    case "min":
-        return BuiltInFunctions.min(arg1, arg2);
-
-    case "max":
-        return BuiltInFunctions.max(arg1, arg2);
-
-    case "pow":
-        return BuiltInFunctions.pow(arg1, (int)arg2);
-
-    case "factorial":
-        return BuiltInFunctions.factorial((int)arg1);
-
-    default:
-        throw new RuntimeException(
-            "Error: Unknown function '" + functionName + "'"
-        );
-}
-
 }

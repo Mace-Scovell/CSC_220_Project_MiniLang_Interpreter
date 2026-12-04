@@ -1,0 +1,60 @@
+display("Test 01");
+display(2 + 3 * (4 + 2 ^ 3));
+display("Test 02");
+display(2 ^ 3 ^ 2 - 5 * 3);
+display("Test 03");
+display(-(5 - 2 * (3 + 4)));
+display("Test 04");
+display((7.5 + 2.5) / 4 + 11 % 4);
+let a = 6;
+let b = a * 2;
+a = a + 9;
+display("Test 05");
+display(a);
+display("Test 06");
+display(b);
+b = b + a * 2;
+display("Test 07");
+display(b);
+display("Test 08");
+display(max(abs(-18), min(5 ^ 2, sqrt(144) + 9)));
+display("Test 09");
+display((a >= 15 && b > 40) || !(a == 15));
+display("Test 10");
+display(a == 15 && b == 42);
+display("Test 11");
+display((a < b) && !(b <= a));
+display("Test 12");
+if (a >= 15 && b > 40) {
+    display(max(a, b) - min(a, b));
+} else {
+    display(0);
+}
+display("Test 13");
+if (a > 15) {
+    display(999);
+} else {
+    display(a * 2);
+}
+let zero = 0;
+display("Test 14");
+if (zero != 0) {
+    display(100 / zero);
+} else {
+    display(3 ^ 2 + 1);
+}
+display("Test 15");
+if (a == 15) {
+    display(25);
+} else {
+ display(1 / zero);
+}
+display("Test 16");
+display(false && (10 / zero > 1));
+display("Test 17");
+display(true || (10 / zero > 1));
+display("Test 18");
+display("A+");
+display("Test 19");
+display((a + b) / 3);
+let a = 99;

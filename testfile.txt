@@ -1,3 +1,7 @@
+display (abs(-5));
+display (min(5, 10));
+display (max(4, 8));
+
 display (-5);
 display (-(3+2));
 display (2 ^ 8);

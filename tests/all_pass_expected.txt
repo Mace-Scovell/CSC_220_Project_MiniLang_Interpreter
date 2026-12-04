@@ -1,0 +1,141 @@
+--- 1 literals and strings ---
+42
+3.5
+0.25
+hello
+
+a + b = c;
+let if while display
+true
+false
+--- 2 arithmetic ---
+7
+9
+5
+10
+3.5
+3
+26
+70
+9
+16
+--- 3 unary minus ---
+-5
+-2
+4
+-6
+-5
+5
+4
+--- 4 comparison and equality ---
+true
+true
+false
+false
+true
+false
+true
+false
+true
+true
+true
+false
+true
+true
+--- 5 logic ---
+true
+false
+true
+false
+true
+false
+true
+true
+true
+--- 6 short circuit ---
+false
+true
+false
+true
+--- 7 variables ---
+20
+hi
+bye
+true
+false
+8
+--- 8 scope ---
+1
+12
+2
+1
+99
+44
+--- 9 if else ---
+then
+else
+block then
+dangling else
+else if chain
+5
+--- 10 while ---
+0
+2
+4
+15
+0
+1
+10
+11
+1
+2
+three
+4
+5
+--- 11 functions ---
+5
+0
+2.5
+14
+-4
+0
+4
+1.5
+1.4142135623730951
+5
+3
+-8
+0.25
+7
+-2
+9
+3
+1
+120
+3628800
+6
+4
+6
+24
+5
+8
+8
+6
+10
+6
+7
+-7
+calls in conditions
+1
+1
+2
+6
+24
+--- 12 whitespace ---
+1
+2
+3
+5
+2
+2
+--- done ---
