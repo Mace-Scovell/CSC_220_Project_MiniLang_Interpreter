@@ -7,7 +7,7 @@ import java.util.Map;
 // Lexer: characters -> tokens
 // ---------------------------------------------------------------
 class Lexer {
-    private static final Map<String, TokenType> KEYWORDS = new HashMap<>();;
+    private static final Map<String, TokenType> KEYWORDS = new HashMap<>();
 
     static {
         KEYWORDS.put("let", TokenType.LET);
