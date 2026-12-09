@@ -1,0 +1,15 @@
+- Read programs from file
+- Arithmetic Expressions (+, -, *, /, %, ^)
+- Unary Operators
+- Declare Variables
+- Reassign Declared Variables
+- Built-in Functions (abs, sqrt, min, max, pow(covered by ^), fact)
+- Boolean Expressions (<, <=, >, >=, ==, !=, &&, ||, !)
+- Conditional Expressions (if, else, else if)
+- Comments (//)
+- Error Detection
+    - Variable Redeclaration
+    - Undeclared Variables
+    - Unknown Variables
+    - Syntax Error
+- Trace Mode (Lexar and Parser)

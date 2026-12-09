@@ -2,7 +2,7 @@ display (abs(-5));
 display (min(5, 10));
 display (max(4, 8));
 
-display (3 != 4);
+display (3 == 4 || 3 == 3);
 
 display (-5);
 display (-(3+2));
