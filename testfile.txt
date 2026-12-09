@@ -2,13 +2,15 @@ display (abs(-5));
 display (min(5, 10));
 display (max(4, 8));
 
+display (3 != 4);
+
 display (-5);
 display (-(3+2));
 display (2 ^ 8);
 // let temp = true;
 Let dog = "Hello";
 display (dog);
-Display ("World!");
+display ("World!");
 let q = "5 + 2";
 display (q);
 // Undeclared variable -> let p = k + 5;

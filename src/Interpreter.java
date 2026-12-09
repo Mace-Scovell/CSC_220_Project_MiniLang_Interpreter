@@ -40,7 +40,7 @@ class Interpreter {
                         exec(otherwise);
                     }
                 } else {
-                    throw new LangError(line, "Logic '" + condition + "' not produce boolean output");
+                    throw new LangError(line, "Logic '" + condition + "' does not produce boolean output");
                 }
             }
             case Stmt.While(Expr condition, Stmt then, _) -> {
@@ -125,7 +125,7 @@ class Interpreter {
         if (e instanceof Expr.Call(String name, List<Expr> args, int line)) {
             BuiltIns.BuiltIn fn = BuiltIns.Table.get(name);
             if (fn == null) {
-                throw new LangError(line, "Undefined function '" + name + "'.");
+                throw new LangError(line, "Unknown function '" + name + "'.");
             }
             if (args.size() != fn.argCount()) {
                 throw new LangError(line, name + "() expects " + fn.argCount() + " argument(s) but only got " + args.size() + ".");
